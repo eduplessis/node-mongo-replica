@@ -1,0 +1,30 @@
+{
+  "name": "Node.js & Mongo DB",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "features": {
+    "ghcr.io/devcontainers/features/node": {
+      "version": "20"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "bradlc.vscode-tailwindcss",
+        "dbaeumer.vscode-eslint",
+        "Nuxtr.nuxt-vscode-extentions",
+        "lokalise.i18n-ally",
+        "antfu.goto-alias",
+        "vue.volar",
+        "mongodb.mongodb-vscode"
+      ]
+    }
+  },
+  "forwardPorts": [3000, 27017],
+  "containerEnv": {
+    "MONGODB_URI": "mongodb://db:27017/?replicaSet=rs0",
+    "NUXT_SESSION_PASSWORD": "fmb7zL9gRCu8xq-4E*f_W7JCcskJrXmv"
+  },
+  "shutdownAction": "stopCompose"
+}

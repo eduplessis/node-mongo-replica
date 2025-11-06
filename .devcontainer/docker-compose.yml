@@ -1,0 +1,48 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mongo:7
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >
+          mongosh --quiet --eval 'try { (rs.status().ok == 1) } catch(e) { false }' |
+          grep -q '^true$'
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+    init: true
+    entrypoint: >-
+      /bin/bash -ceu '
+        mongod --replSet rs0 --bind_ip_all &
+        for i in {1..60}; do
+          if mongosh --quiet --eval "db.runCommand({ ping: 1 }).ok" | grep -q "^1$"; then
+            break
+          fi
+          sleep 1
+        done
+        mongosh --quiet --eval "
+          try {
+            rs.initiate({ _id: \"rs0\", members: [{ _id: 0, host: \"db:27017\" }] })
+          } catch (e) {}
+        "
+        wait
+      '
+
+volumes:
+  mongodb_data:
+  mongodb_config:
